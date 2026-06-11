@@ -1,0 +1,1222 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>api: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">avito-tech/cmd/api/main.go (0.0%)</option>
+				
+				<option value="file1">avito-tech/config/config.go (0.0%)</option>
+				
+				<option value="file2">avito-tech/internal/auth/handlers.go (97.4%)</option>
+				
+				<option value="file3">avito-tech/internal/auth/repository.go (0.0%)</option>
+				
+				<option value="file4">avito-tech/internal/auth/routes.go (0.0%)</option>
+				
+				<option value="file5">avito-tech/internal/auth/service.go (87.9%)</option>
+				
+				<option value="file6">avito-tech/internal/flat/handlers.go (87.7%)</option>
+				
+				<option value="file7">avito-tech/internal/flat/repository.go (0.0%)</option>
+				
+				<option value="file8">avito-tech/internal/flat/routes.go (0.0%)</option>
+				
+				<option value="file9">avito-tech/internal/flat/service.go (50.0%)</option>
+				
+				<option value="file10">avito-tech/internal/house/handlers.go (100.0%)</option>
+				
+				<option value="file11">avito-tech/internal/house/repository.go (0.0%)</option>
+				
+				<option value="file12">avito-tech/internal/house/routes.go (0.0%)</option>
+				
+				<option value="file13">avito-tech/internal/house/service.go (100.0%)</option>
+				
+				<option value="file14">avito-tech/internal/middleware/middleware.go (77.3%)</option>
+				
+				<option value="file15">avito-tech/internal/platform/db/postgres_db.go (0.0%)</option>
+				
+				<option value="file16">avito-tech/internal/server/routes.go (0.0%)</option>
+				
+				<option value="file17">avito-tech/internal/server/server.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "avito-tech/config"
+        "avito-tech/internal/platform/db"
+        "avito-tech/internal/server"
+        "fmt"
+        "log"
+)
+
+
+func main() <span class="cov0" title="0">{
+        cfg, err := config.LoadConfig()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Ошибка считывания конфига (main.go)")
+        }</span>
+        
+        <span class="cov0" title="0">dsn := cfg.GetDSN()
+
+        database, err := db.NewPostgresDB(dsn)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("КРИТИЧЕСКАЯ ОШИБКА ПОДКЛЮЧЕНИЯ К БД: %v", err) 
+        }</span>
+
+        <span class="cov0" title="0">defer database.Close()
+
+        s := server.NewServer(cfg, database)
+        if err := s.Run(); err != nil</span><span class="cov0" title="0">{
+                log.Fatalln("Just FF")
+        }</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package config
+
+import (
+        "fmt"
+        "os"
+
+        "github.com/joho/godotenv"
+)
+
+type Config struct {
+        ServPort   string
+        DBHost     string
+        DBPort     string
+        DBUser     string
+        DBPassword string
+        DBName     string
+        DBSSLMode  string
+        JWTSecret string
+}
+
+func LoadConfig() (*Config, error) <span class="cov0" title="0">{
+        _ = godotenv.Load()
+
+        cfg := &amp;Config{
+                ServPort:   getEnv("SERVER_PORT", "8080"),
+                DBHost:     getEnv("DB_HOST", "localhost"),
+                DBPort:     getEnv("DB_PORT", "5432"),
+                DBUser:     getEnv("DB_USER", "postgres"),
+                DBPassword: getEnv("DB_PASSWORD", ""),
+                DBName:     getEnv("DB_NAME", "postgres"),
+                DBSSLMode:  getEnv("DB_SSLMODE", "disable"),
+                JWTSecret:         getEnv("JWT_SECRET", "JWT_KEY"),
+        }
+
+        if cfg.DBPassword == "" </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("database password is required")
+        }</span>
+
+        <span class="cov0" title="0">return cfg, nil</span>
+}
+
+func (c *Config) GetDSN() string <span class="cov0" title="0">{
+        return fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
+                c.DBHost, c.DBPort, c.DBUser, c.DBPassword, c.DBName, c.DBSSLMode)
+}</span>
+
+func getEnv(key, defaultValue string) string <span class="cov0" title="0">{
+        if value, exists := os.LookupEnv(key); exists </span><span class="cov0" title="0">{
+                return value
+        }</span>
+        <span class="cov0" title="0">return defaultValue</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package auth
+
+import (
+        "avito-tech/internal/auth/dto"
+        "avito-tech/internal/entity"
+        "encoding/json"
+        "net/http"
+)
+
+var JwtKey = []byte("custom_key")
+
+type Handlers interface {
+        DummyLoginHandler(w http.ResponseWriter, r *http.Request)
+        Register(w http.ResponseWriter, r *http.Request)
+        Login(w http.ResponseWriter, r *http.Request)
+}
+
+type authHandler struct {
+        serv Service
+}
+
+// Login implements [Handlers].
+func (h *authHandler) Login(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        var input dto.LoginInput
+        if err := json.NewDecoder(r.Body).Decode(&amp;input); err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusBadRequest)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильные поля для авторизации"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">response, err := h.serv.Login(r.Context(), &amp;input)
+        if err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusInternalServerError)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильный логин или пароль"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(response)</span>
+}
+
+// Register implements [Handlers].
+func (h *authHandler) Register(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        var input dto.RegisterInput
+        if err := json.NewDecoder(r.Body).Decode(&amp;input); err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusBadRequest)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильные поля для регистрации"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">user, err := h.serv.Register(r.Context(), &amp;input)
+        if err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusInternalServerError)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Ошибка при регистрации"})
+                return
+        }</span>
+        
+        <span class="cov8" title="1">response := &amp;dto.RegisterResponse{
+                Email: user.Email,
+                Role: user.Role,
+        }
+
+        w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(response)</span>
+}
+
+// DummyLoginHandler implements [Handlers].
+func (h *authHandler) DummyLoginHandler(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        role := entity.UserRole(r.URL.Query().Get("role"))
+        if role != entity.RoleClient &amp;&amp; role != entity.RoleModerator </span><span class="cov0" title="0">{
+                role = entity.RoleClient
+        }</span>
+
+        <span class="cov8" title="1">token, err := h.serv.GenerateDummyToken(r.Context(), role)
+        if err != nil </span><span class="cov8" title="1">{
+                http.Error(w, "Ошибка при создании токена", http.StatusInternalServerError)
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(map[string]string{
+                "token": token,
+                "role":  string(role),
+        })</span>
+}
+
+func NewAuthHandler(serv Service) Handlers <span class="cov8" title="1">{
+        return &amp;authHandler{
+                serv: serv,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package auth
+
+import (
+        "avito-tech/internal/entity"
+        "context"
+        "database/sql"
+        "errors"
+        "fmt"
+        "time"
+
+        sq "github.com/Masterminds/squirrel"
+)
+
+type Repository interface {
+        Register(ctx context.Context, user *entity.User) (*entity.User, error)
+        GetByEmail(ctx context.Context, email string) (*entity.User, error)
+}
+
+type authRepository struct {
+        db      *sql.DB
+        builder sq.StatementBuilderType
+}
+
+// Login implements [Repository].
+func (r *authRepository) GetByEmail(ctx context.Context, email string) (*entity.User, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.
+                Select("id", "email", "password_hash", "role", "created_at").
+                From("users").
+                Where(sq.Eq{"email": email}).
+                ToSql()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var u entity.User
+        
+        err = r.db.QueryRowContext(ctx, query, args...).
+                Scan(&amp;u.ID, &amp;u.Email, &amp;u.PasswordHash, &amp;u.Role, &amp;u.CreatedAt)
+        if err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("user not found")
+                }</span>
+                <span class="cov0" title="0">return nil, err</span>
+        }
+
+        <span class="cov0" title="0">return &amp;u, nil</span>
+}
+
+
+// Register implements [Repository].
+func (r *authRepository) Register(ctx context.Context, user *entity.User) (*entity.User, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.Insert("users").Columns("email", "password_hash", "role").
+                Values(user.Email, user.PasswordHash, user.Role).Suffix("RETURNING id, created_at").ToSql()
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var id uint
+        var createdAt time.Time
+
+        err = r.db.QueryRowContext(ctx, query, args...).Scan(&amp;id, &amp;createdAt)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">user.ID = id
+        user.CreatedAt = createdAt
+
+        return user, nil</span>
+}
+
+func NewAuthRepository(db *sql.DB) Repository <span class="cov0" title="0">{
+        return &amp;authRepository{
+                db:      db,
+                builder: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package auth
+
+import (
+        "net/http"
+)
+
+func RegisterRoutes(mux *http.ServeMux, h Handlers) *http.ServeMux<span class="cov0" title="0">{
+        mux.Handle("GET /dummyLogin", http.HandlerFunc(h.DummyLoginHandler))
+        mux.Handle("POST /register", http.HandlerFunc(h.Register))
+        mux.Handle("POST /login", http.HandlerFunc(h.Login))
+        return mux
+}</pre>
+		
+		<pre class="file" id="file5" style="display: none">package auth
+
+import (
+        "avito-tech/internal/auth/dto"
+        "avito-tech/internal/entity"
+        "context"
+        "errors"
+        "time"
+
+        "github.com/golang-jwt/jwt/v5"
+        "golang.org/x/crypto/bcrypt"
+)
+
+type Service interface {
+        GenerateDummyToken(ctx context.Context, role entity.UserRole) (string, error)
+        Register(ctx context.Context, newUser *dto.RegisterInput) (*entity.User, error)
+        Login(ctx context.Context, input *dto.LoginInput) (*dto.LoginResponse, error)
+}
+
+type authService struct {
+        jwtKey []byte
+        repo   Repository
+}
+
+// Login implements [Service].
+func (s *authService) Login(ctx context.Context, input *dto.LoginInput) (*dto.LoginResponse, error) <span class="cov8" title="1">{
+        user, err := s.repo.GetByEmail(ctx, input.Email)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("invalid email or password") 
+        }</span>
+
+        <span class="cov8" title="1">err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(input.Password))
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("invalid email or password") 
+        }</span>
+
+        <span class="cov8" title="1">tokenString, err := s.generateToken(user.ID, user.Role)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("invalid email or password") 
+        }</span>
+
+        <span class="cov8" title="1">return &amp;dto.LoginResponse{
+                Token: tokenString,
+                Role:  user.Role,
+        }, nil</span>
+}
+
+// Register implements [Service].
+func (s *authService) Register(ctx context.Context, newUser *dto.RegisterInput) (*entity.User, error) <span class="cov8" title="1">{
+        hashPassword, err := hashPassword(newUser.Password)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">user, err := s.repo.Register(ctx, &amp;entity.User{
+                Email:        newUser.Email,
+                PasswordHash: hashPassword,
+                Role:         newUser.Role,
+        })
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return user, nil</span>
+}
+
+// GenerateDummyToken implements [Service].
+func (s *authService) GenerateDummyToken(ctx context.Context, role entity.UserRole) (string, error) <span class="cov8" title="1">{
+        var dummyID uint = 100
+        if role == entity.RoleModerator </span><span class="cov8" title="1">{
+                dummyID = 200
+        }</span>
+
+        <span class="cov8" title="1">tokenString, err := s.generateToken(dummyID, role)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">return tokenString, nil</span>
+}
+
+func NewAuthService(jwtKey []byte, repo Repository) Service <span class="cov8" title="1">{
+        return &amp;authService{
+                jwtKey: jwtKey,
+                repo:   repo,
+        }
+}</span>
+
+func (s *authService) generateToken(userID uint, role entity.UserRole) (string, error) <span class="cov8" title="1">{
+        exprationTime := time.Now().Add(24 * time.Hour)
+
+        claims := &amp;entity.CustomClaims{
+                UserID: userID,
+                Role:   role,
+                RegisteredClaims: jwt.RegisteredClaims{
+                        ExpiresAt: jwt.NewNumericDate(exprationTime),
+                        IssuedAt:  jwt.NewNumericDate(time.Now()),
+                },
+        }
+
+        token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+        return token.SignedString(s.jwtKey)
+}</span>
+
+func hashPassword(password string) (string, error) <span class="cov8" title="1">{
+        bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov8" title="1">return string(bytes), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package flat
+
+import (
+        "avito-tech/internal/entity"
+        "avito-tech/internal/flat/dto"
+        "avito-tech/internal/middleware"
+        "encoding/json"
+        "net/http"
+        "strconv"
+)
+
+type Handlers interface {
+        Create(w http.ResponseWriter, r *http.Request)
+        GetByHouseID(w http.ResponseWriter, r *http.Request)
+        ChangeStatus(w http.ResponseWriter, r *http.Request)
+}
+
+type flatHandler struct {
+        serv Service
+}
+
+// ChangeStatus implements [Handlers].
+func (h *flatHandler) ChangeStatus(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        var input dto.UpdateStatusuInput
+        if err := json.NewDecoder(r.Body).Decode(&amp;input); err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusBadRequest)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильные поля для смены статуса"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">userRole, ok := r.Context().Value(middleware.RoleKey).(entity.UserRole)
+        if !ok || userRole != entity.RoleModerator </span><span class="cov8" title="1">{
+                http.Error(w, `{"error":"Это не твой уровень дорогой"}`, http.StatusForbidden)
+                return
+        }</span>
+
+        <span class="cov8" title="1">flat, err := h.serv.ChangeStatus(r.Context(), input.FlatID, input.NewStatus)
+        if err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusInternalServerError)
+                json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+                return
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusOK)
+        json.NewEncoder(w).Encode(flat)</span>
+
+}
+
+// GetByHouseID implements [Handlers].
+func (h *flatHandler) GetByHouseID(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        idStr := r.PathValue("id")
+        houseID, err := strconv.ParseUint(idStr, 10, 64)
+        if err != nil </span><span class="cov8" title="1">{
+                http.Error(w, `{"error":"Неправильный ID дома"}`, http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov8" title="1">userRole, ok := r.Context().Value(middleware.RoleKey).(entity.UserRole)
+        if !ok </span><span class="cov0" title="0">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusForbidden)
+                json.NewEncoder(w).Encode(map[string]string{"error": "АВТОРИЗУЙСЯ ДЕБИК"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">switch userRole </span>{
+        case entity.RoleModerator:<span class="cov8" title="1"> 
+                flats, err := h.serv.GetAllByHouseID(r.Context(), uint(houseID))
+                if err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, `{"error": "Ошибка при получении квартир из этого дома"}`, http.StatusInternalServerError)
+                        return
+                }</span>
+                <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusOK)
+                json.NewEncoder(w).Encode(flats)</span>
+
+        case entity.RoleClient:<span class="cov8" title="1"> 
+                flats, err := h.serv.GetApprovedByHouseID(r.Context(), uint(houseID))
+                if err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, `{"error": "Ошибка при получении квартир из этого дома"}`, http.StatusInternalServerError)
+                        return
+                }</span>
+                <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusOK)
+                json.NewEncoder(w).Encode(flats)</span>
+
+        default:<span class="cov8" title="1">
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusForbidden)
+                json.NewEncoder(w).Encode(map[string]string{"error": "АВТОРИЗУЙСЯ ДЕБИК"})
+                return</span>
+        }
+}
+
+// Create implements [Handlers].
+func (h *flatHandler) Create(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        var input dto.CreateFlatInput
+        if err := json.NewDecoder(r.Body).Decode(&amp;input); err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusBadRequest)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильные поля для создания"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">flat, err := h.serv.Create(r.Context(), &amp;input)
+        if err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusInternalServerError)
+                json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+                return
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(flat)</span>
+}
+
+func NewFlatHandler(serv Service) Handlers <span class="cov8" title="1">{
+        return &amp;flatHandler{
+                serv: serv,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package flat
+
+import (
+        "avito-tech/internal/entity"
+        "context"
+        "database/sql"
+        "errors"
+
+        sq "github.com/Masterminds/squirrel"
+)
+
+type Repository interface {
+        Create(ctx context.Context, house *entity.Flat) (*entity.Flat, error)
+        GetAllByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error)
+        GetApprovedByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error)
+        ChangeStatus(ctx context.Context, id uint, newStatus string) (*entity.Flat, error)
+}
+
+type flatRepository struct {
+        db      *sql.DB
+        builder sq.StatementBuilderType
+}
+
+// ChangeStatus implements [Repository].
+func (r *flatRepository) ChangeStatus(ctx context.Context, id uint, newStatus string) (*entity.Flat, error) <span class="cov0" title="0">{
+        cb := r.builder.
+                Update("flats").
+                Set("status", newStatus).
+                Where(sq.Eq{"id": id})
+
+        switch newStatus </span>{
+        case "on moderation":<span class="cov0" title="0">
+                cb = cb.Where(sq.Eq{"status": []string{"created", "declined"}})</span>
+        case "approved", "declined":<span class="cov0" title="0">
+                cb = cb.Where(sq.Eq{"status": "on moderation"})</span>
+        }
+
+        <span class="cov0" title="0">query, args, err := cb.Suffix("RETURNING id, house_id, number, price, rooms, status").ToSql()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var f entity.Flat
+        err = r.db.QueryRowContext(ctx, query, args...).
+                Scan(&amp;f.ID, &amp;f.HouseID, &amp;f.Number, &amp;f.Price, &amp;f.Rooms, &amp;f.Status)
+
+        if err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">return nil, err</span>
+        }
+
+        <span class="cov0" title="0">return &amp;f, nil</span>
+}
+
+
+// GetAllByHouseID implements [Repository].
+func (r *flatRepository) GetAllByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.
+                Select("id", "house_id", "number", "price", "rooms", "status").
+                From("flats").
+                Where(sq.Eq{"house_id": houseID}).
+                ToSql()
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">rows, err := r.db.QueryContext(ctx, query, args...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var flats []entity.Flat
+
+        for rows.Next() </span><span class="cov0" title="0">{
+                var f entity.Flat
+                err := rows.Scan(&amp;f.ID, &amp;f.HouseID, &amp;f.Number, &amp;f.Price, &amp;f.Rooms, &amp;f.Status)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov0" title="0">flats = append(flats, f)</span>
+        }
+
+        <span class="cov0" title="0">return flats, nil</span>
+}
+
+// GetApprovedByHouseID implements [Repository].
+func (r *flatRepository) GetApprovedByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.
+                Select("id", "house_id", "number", "price", "rooms", "status").
+                From("flats").
+                Where(sq.Eq{"house_id": houseID, "status": "approved"}).
+                ToSql()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+
+        <span class="cov0" title="0">rows, err := r.db.QueryContext(ctx, query, args...)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var flats []entity.Flat
+
+        for rows.Next() </span><span class="cov0" title="0">{
+                var f entity.Flat
+                err := rows.Scan(&amp;f.ID, &amp;f.HouseID, &amp;f.Number, &amp;f.Price, &amp;f.Rooms, &amp;f.Status)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov0" title="0">flats = append(flats, f)</span>
+        }
+
+        <span class="cov0" title="0">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return flats, nil</span>
+}
+
+// Create implements [Repository].
+func (r *flatRepository) Create(ctx context.Context, flat *entity.Flat) (*entity.Flat, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.
+                Insert("flats").
+                Columns("house_id", "number", "price", "rooms").
+                Values(flat.HouseID, flat.Number, flat.Price, flat.Rooms).
+                Suffix("RETURNING id, status").
+                ToSql()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var id uint
+        var status string
+
+        err = r.db.QueryRowContext(ctx, query, args...).Scan(&amp;id, &amp;status)
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">flat.ID = id
+        flat.Status = status
+
+        return flat, nil</span>
+}
+
+func NewFlatRepository(db *sql.DB) Repository <span class="cov0" title="0">{
+        return &amp;flatRepository{
+                db:      db,
+                builder: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package flat
+
+import (
+        "avito-tech/internal/middleware"
+        "net/http"
+)
+
+
+func RegisterRoutes(mux *http.ServeMux, h Handlers, jwtKey []byte) *http.ServeMux<span class="cov0" title="0">{
+        mux.Handle("POST /flat/create", http.HandlerFunc(h.Create))
+        mux.Handle("GET /house/{id}", middleware.AuthMiddleware(jwtKey, http.HandlerFunc(h.GetByHouseID)))
+        mux.Handle("POST /flat/update", middleware.AuthMiddleware(jwtKey, http.HandlerFunc(h.ChangeStatus)))
+        return mux
+}</pre>
+		
+		<pre class="file" id="file9" style="display: none">package flat
+
+import (
+        "avito-tech/internal/entity"
+        "avito-tech/internal/flat/dto"
+        "context"
+)
+
+type Service interface {
+        Create(ctx context.Context, createdFlat *dto.CreateFlatInput) (*entity.Flat, error)
+        GetAllByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error)
+        GetApprovedByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error)
+        ChangeStatus(ctx context.Context, flatID uint, newStatus string) (*entity.Flat, error)
+}
+
+type flatService struct {
+        repo Repository
+}
+
+// ChangeStatus implements [Service].
+func (s *flatService) ChangeStatus(ctx context.Context, flatID uint, newStatus string) (*entity.Flat, error) <span class="cov0" title="0">{
+        return s.repo.ChangeStatus(ctx, flatID, newStatus)
+}</span>
+
+// GetAllByHouseID implements [Service].
+func (s *flatService) GetAllByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error) <span class="cov0" title="0">{
+        return s.repo.GetAllByHouseID(ctx, houseID)
+}</span>
+
+// GetApprovedByHouseID implements [Service].
+func (s *flatService) GetApprovedByHouseID(ctx context.Context, houseID uint) ([]entity.Flat, error) <span class="cov0" title="0">{
+        return s.repo.GetApprovedByHouseID(ctx, houseID)
+}</span>
+
+// Create implements [Service].
+func (s *flatService) Create(ctx context.Context, createdFlat *dto.CreateFlatInput) (*entity.Flat, error) <span class="cov8" title="1">{
+
+        flat := &amp;entity.Flat{
+                HouseID: createdFlat.HouseID,
+                Number:  createdFlat.Number,
+                Price:   createdFlat.Price,
+                Rooms:   createdFlat.Rooms,
+        }
+
+        return s.repo.Create(ctx, flat)
+}</span>
+
+func NewFlatService(repo Repository) Service <span class="cov8" title="1">{
+        return &amp;flatService{
+                repo: repo,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package house
+
+import (
+        "avito-tech/internal/entity"
+        "avito-tech/internal/house/dto"
+        "avito-tech/internal/middleware"
+        "encoding/json"
+        "net/http"
+)
+
+type Handlers interface {
+        Create(w http.ResponseWriter, r *http.Request)
+}
+
+type houseHandler struct {
+        serv Service
+}
+
+// Create implements [Handlers].
+func (h *houseHandler) Create(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        userRole, ok := r.Context().Value(middleware.RoleKey).(entity.UserRole)
+        
+        if !ok || userRole != entity.RoleModerator </span><span class="cov8" title="1">{ 
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusForbidden)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Создать дом может только модерация!"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">var input dto.CreateHouseInput
+        if err := json.NewDecoder(r.Body).Decode(&amp;input); err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusBadRequest)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Неправильные поля для создания"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">house, err := h.serv.Create(r.Context(), &amp;input)
+        if err != nil </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(http.StatusInternalServerError)
+                json.NewEncoder(w).Encode(map[string]string{"error": "Ошибка при создании дома"})
+                return
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(house)</span>
+}
+
+func NewHouseHandler(serv Service) Handlers <span class="cov8" title="1">{
+        return &amp;houseHandler{
+                serv: serv,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package house
+
+import (
+        "avito-tech/internal/entity"
+        "context"
+        "database/sql"
+        "time"
+
+        sq "github.com/Masterminds/squirrel"
+)
+
+type Repository interface {
+        Create(ctx context.Context, house *entity.House) (*entity.House, error)
+}
+
+type houseRepository struct {
+        db      *sql.DB
+        builder sq.StatementBuilderType
+}
+
+
+// Create implements [Repository].
+func (r *houseRepository) Create(ctx context.Context, house *entity.House) (*entity.House, error) <span class="cov0" title="0">{
+        query, args, err := r.builder.Insert("houses").Columns("address", "year", "developer").
+                Values(house.Address, house.Year, house.Developer).Suffix("RETURNING id, created_at").ToSql()
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var id uint
+        var createdAt time.Time
+
+        err = r.db.QueryRowContext(ctx, query, args...).Scan(&amp;id, &amp;createdAt)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">house.ID = id
+        house.CreatedAt = createdAt
+
+        return house, nil</span>
+}
+
+func NewHouseRepository(db *sql.DB) Repository <span class="cov0" title="0">{
+        return &amp;houseRepository{
+                db:      db,
+                builder: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package house
+
+import (
+        "avito-tech/internal/middleware"
+        "net/http"
+)
+
+
+func RegisterRoutes(mux *http.ServeMux, h Handlers, jwtKey []byte) *http.ServeMux<span class="cov0" title="0">{
+        mux.Handle("POST /house/create", middleware.AuthMiddleware(jwtKey, http.HandlerFunc(h.Create)))
+
+        return mux
+}</pre>
+		
+		<pre class="file" id="file13" style="display: none">package house
+
+import (
+        "avito-tech/internal/entity"
+        "avito-tech/internal/house/dto"
+        "context"
+)
+
+type Service interface {
+        Create(ctx context.Context, house *dto.CreateHouseInput) (*entity.House, error)
+}
+
+type houseService struct {
+        repo Repository
+}
+
+// Create implements [Service].
+func (s *houseService) Create(ctx context.Context, createdHouse *dto.CreateHouseInput) (*entity.House, error) <span class="cov8" title="1">{
+        house := &amp;entity.House{
+                Address: createdHouse.Address,
+                Year: createdHouse.Year,
+                Developer: createdHouse.Developer,
+        }
+
+        return s.repo.Create(ctx, house)
+}</span>
+
+func NewHouseService(repo Repository) Service <span class="cov8" title="1">{
+        return &amp;houseService{
+                repo: repo,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package middleware
+
+import (
+        "avito-tech/internal/entity"
+        "context"
+        "fmt"
+        "net/http"
+        "strings"
+
+        "github.com/golang-jwt/jwt/v5"
+)
+
+type contextKey string
+
+const (
+        UserIDKey contextKey = "userID"
+        RoleKey contextKey = "userRole"
+)
+
+func AuthMiddleware(jwtKey []byte, next http.Handler) http.Handler <span class="cov8" title="1">{
+        return http.HandlerFunc(func (w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                authHeader := r.Header.Get("Authorization")
+                if authHeader == "" </span><span class="cov8" title="1">{
+                        http.Error(w, "Пропустили токен авторизации (Middleware)", http.StatusUnauthorized)
+                        return
+                }</span>
+
+                <span class="cov8" title="1">parts := strings.Split(authHeader, " ")
+                if len(parts) != 2 || parts[0] != "Bearer" </span><span class="cov0" title="0">{
+                        http.Error(w, "Неправильный формат токена (Middleware)", http.StatusUnauthorized)
+                        return
+                }</span>
+
+                <span class="cov8" title="1">tokenString := parts[1]
+                claims := &amp;entity.CustomClaims{}
+
+                token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) </span><span class="cov8" title="1">{
+                        if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok </span><span class="cov0" title="0">{
+                                return nil, fmt.Errorf("Нераспознаная подпись %v", token.Header["alg"])
+                        }</span>
+
+
+                        <span class="cov8" title="1">return jwtKey, nil</span>
+                })
+
+                <span class="cov8" title="1">if err != nil || !token.Valid </span><span class="cov0" title="0">{
+                        http.Error(w, "Токен не валиден!", http.StatusUnauthorized)
+                        return
+                }</span>
+
+                <span class="cov8" title="1">ctx := r.Context()
+
+                ctx = context.WithValue(ctx, UserIDKey, claims.UserID)
+                ctx = context.WithValue(ctx, RoleKey, claims.Role)
+
+                next.ServeHTTP(w, r.WithContext(ctx))</span>
+        })
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package db
+
+import (
+        "database/sql"
+        "time"
+
+        _ "github.com/lib/pq"
+)
+
+
+
+func NewPostgresDB(dataSourceName string) (*sql.DB, error) <span class="cov0" title="0">{
+        db, err := sql.Open("postgres", dataSourceName)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">if err = db.Ping(); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">db.SetMaxOpenConns(25)
+        db.SetMaxIdleConns(25)
+        db.SetConnMaxLifetime(5 * time.Minute)
+
+        return db, nil</span>
+}</pre>
+		
+		<pre class="file" id="file16" style="display: none">package server
+
+import (
+        "avito-tech/internal/auth"
+        "avito-tech/internal/flat"
+        "avito-tech/internal/house"
+        "net/http"
+)
+
+func (s *Server) MapRoutes() http.Handler <span class="cov0" title="0">{
+        jwtKey := s.cfg.JWTSecret
+
+        mainMux := http.NewServeMux()
+        
+        houseRepo := house.NewHouseRepository(s.db)
+        houseService := house.NewHouseService(houseRepo)
+        houseHandlers := house.NewHouseHandler(houseService)
+
+        flatRepo := flat.NewFlatRepository(s.db)
+        flatService := flat.NewFlatService(flatRepo)
+        flatHandlers := flat.NewFlatHandler(flatService)
+
+        authRepository := auth.NewAuthRepository(s.db)
+        authService := auth.NewAuthService([]byte(s.cfg.JWTSecret), authRepository)
+        authHandlers := auth.NewAuthHandler(authService)
+
+        house.RegisterRoutes(mainMux, houseHandlers, []byte(jwtKey))
+        flat.RegisterRoutes(mainMux, flatHandlers, []byte(jwtKey))
+        auth.RegisterRoutes(mainMux, authHandlers)
+
+
+        return mainMux
+}</pre>
+		
+		<pre class="file" id="file17" style="display: none">package server
+
+import (
+        "avito-tech/config"
+        "context"
+        "database/sql"
+        "log"
+        "net/http"
+        "os"
+        "os/signal"
+        "syscall"
+        "time"
+)
+
+type Server struct {
+        cfg *config.Config
+        db *sql.DB
+}
+
+func NewServer(cfg *config.Config, db *sql.DB) *Server <span class="cov0" title="0">{
+        return &amp;Server{
+                cfg: cfg,
+                db: db,
+        }
+}</span>
+
+func (s *Server) Run() error <span class="cov0" title="0">{
+        router := s.MapRoutes()
+
+        httpServer := &amp;http.Server{
+                Addr: ":" + s.cfg.ServPort,
+                Handler: router,
+                ReadTimeout: 15 * time.Second,
+                WriteTimeout: 15 * time.Second,
+        }
+
+        go func() </span><span class="cov0" title="0">{
+                if err := httpServer.ListenAndServe(); err != nil </span><span class="cov0" title="0">{
+                        log.Fatalln("GG Server UPAL")
+                }</span>
+        }()
+        
+        <span class="cov0" title="0">quit := make(chan os.Signal, 1)
+        signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+        &lt;-quit
+        
+        ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+        defer cancel()
+
+        if err := httpServer.Shutdown(ctx); err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Ошибка при graceful shutdown: %v", err)
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
